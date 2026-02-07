@@ -40,8 +40,11 @@ def handle_add_task() -> None:
 
     description = input("Enter task description (optional): ").strip()
 
-    new_task = add_task(title, description)
-    print(f"Task added successfully with ID: {new_task.id}")
+    try:
+        new_task = add_task(title, description)
+        print(f"Task added successfully with ID: {new_task.id}")
+    except ValueError as e:
+        print(f"Error: {e}")
 
 
 def display_tasks() -> None:

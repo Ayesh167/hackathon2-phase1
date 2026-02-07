@@ -37,6 +37,16 @@ def increment_next_id() -> None:
     _next_id += 1
 
 
+def generate_id() -> int:
+    """
+    Generate a unique ID for a new task.
+    """
+    global _next_id
+    new_id = _next_id
+    _next_id += 1
+    return new_id
+
+
 def add_task(title: str, description: str = "") -> Task:
     """
     Add a new task with the given title and optional description.
@@ -48,13 +58,14 @@ def add_task(title: str, description: str = "") -> Task:
     Returns:
         The newly created Task object
     """
-    from utils import generate_id
-
+    if not title.strip():
+        raise ValueError("Task title cannot be empty or just whitespace")
+        
     task_id = generate_id()
     new_task = Task(
         id=task_id,
-        title=title,
-        description=description,
+        title=title.strip(),
+        description=description.strip(),
         completed=False
     )
     tasks.append(new_task)
@@ -68,7 +79,7 @@ def get_all_tasks() -> List[Task]:
     Returns:
         A list of all Task objects
     """
-    return tasks
+    return tasks.copy()  # Return a copy to prevent external modification
 
 
 def update_task(task_id: int, title: Optional[str] = None, description: Optional[str] = None) -> Optional[Task]:
@@ -86,9 +97,12 @@ def update_task(task_id: int, title: Optional[str] = None, description: Optional
     task = find_task_by_id(task_id)
     if task:
         if title is not None:
-            task.title = title
+            if title.strip():
+                task.title = title.strip()
+            else:
+                raise ValueError("Task title cannot be empty or just whitespace")
         if description is not None:
-            task.description = description
+            task.description = description.strip()
         return task
     return None
 
@@ -105,8 +119,12 @@ def delete_task(task_id: int) -> bool:
     """
     global tasks
     initial_length = len(tasks)
-    tasks = [task for task in tasks if task.id != task_id]
-    return len(tasks) != initial_length
+    # Filter out the task with the given ID and update the list in place
+    tasks[:] = [task for task in tasks if task.id != task_id]
+    # If the length changed, a task was removed
+    task_was_deleted = len(tasks) != initial_length
+
+    return task_was_deleted
 
 
 def mark_task_complete(task_id: int, completed: bool = True) -> Optional[Task]:
@@ -141,3 +159,12 @@ def find_task_by_id(task_id: int) -> Optional[Task]:
         if task.id == task_id:
             return task
     return None
+
+
+def clear_all_tasks() -> None:
+    """
+    Clear all tasks from the list.
+    """
+    global tasks, _next_id
+    tasks.clear()
+    _next_id = 1  # Reset ID counter when clearing all tasks

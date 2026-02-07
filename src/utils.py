@@ -2,21 +2,7 @@
 Utility functions for the todo application.
 """
 from typing import List, Optional
-from tasks import Task, tasks, get_next_id, increment_next_id
-
-
-def generate_id() -> int:
-    """
-    Generate a unique ID for a new task.
-    """
-    # Find the next available ID
-    current_id = get_next_id()
-    while any(task.id == current_id for task in tasks):
-        current_id = get_next_id()
-        increment_next_id()
-
-    increment_next_id()
-    return current_id
+from tasks import Task, tasks
 
 
 def validate_input(text: str) -> bool:
